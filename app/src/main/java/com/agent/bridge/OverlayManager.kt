@@ -54,7 +54,23 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
     private val fillPaint = Paint().apply { isAntiAlias = true; style = Style.FILL }
     private val handler = Handler(Looper.getMainLooper())
 
-    inner class OverlayElement(val type: String, val x: Float, val y: Float, val x2: Float = 0f, val y2: Float = 0f, val radius: Float = 0f, val color: Int = 0xFFFF0000, val strokeWidth: Float = 4f, val filled: Boolean = false, val text: String = "", val textSize: Float = 24f, val backgroundColor: Int = 0, val duration: Long = 0, val headSize: Float = 20f, val cornerRadius: Float = 8f) {
+    inner class OverlayElement(
+        val type: String, 
+        val x: Float, 
+        val y: Float, 
+        val x2: Float = 0f, 
+        val y2: Float = 0f, 
+        val radius: Float = 0f, 
+        val color: Int = 0xFFFF0000, 
+        val strokeWidth: Float = 4f, 
+        val filled: Boolean = false, 
+        val text: String = "", 
+        val textSize: Float = 24f, 
+        val backgroundColor: Int = 0, 
+        val duration: Long = 0, 
+        val headSize: Float = 20f, 
+        val cornerRadius: Float = 8f
+    ) {
         var animationProgress: Float = 0f
         var animation: Animation? = null
         var isAnimating = false
@@ -62,8 +78,30 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
 
     fun draw(type: String, data: JsonObject) {
         when (type) {
-            "circle" -> { val x = data.get("x")?.asFloat ?: 0f; val y = data.get("y")?.asFloat ?: 0f; val radius = data.get("radius")?.asFloat ?: 50f; val color = data.get("color")?.asInt ?: 0xFFFF0000; val strokeWidth = data.get("stroke_width")?.asFloat ?: 4f; val filled = data.get("filled")?.asBoolean ?: false; val duration = data.get("duration")?.asLong ?: 0L; elements.add(OverlayElement("circle", x, y, 0f, 0f, radius, color, strokeWidth, filled, duration = duration)); if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration); invalidate() }
-            "text" -> { val text = data.get("text")?.asString ?: ""; val x = data.get("x")?.asFloat ?: 0f; val y = data.get("y")?.asFloat ?: 0f; val color = data.get("color")?.asInt ?: 0xFFFFFFFF; val size = data.get("size")?.asFloat ?: 24f; val duration = data.get("duration")?.asLong ?: 0L; val background = data.get("background")?.asInt ?: 0x00000000; elements.add(OverlayElement("text", x, y, text = text, color = color, textSize = size, backgroundColor = background, duration = duration)); if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration); invalidate() }
+            "circle" -> { 
+                val x = data.get("x")?.asFloat ?: 0f
+                val y = data.get("y")?.asFloat ?: 0f
+                val radius = data.get("radius")?.asFloat ?: 50f
+                val color = data.get("color")?.asInt ?: 0xFFFF0000
+                val strokeWidth = data.get("stroke_width")?.asFloat ?: 4f
+                val filled = data.get("filled")?.asBoolean ?: false
+                val duration = data.get("duration")?.asLong ?: 0L
+                elements.add(OverlayElement("circle", x, y, 0f, 0f, radius, color, strokeWidth, filled, duration = duration))
+                if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration)
+                invalidate() 
+            }
+            "text" -> { 
+                val text = data.get("text")?.asString ?: ""
+                val x = data.get("x")?.asFloat ?: 0f
+                val y = data.get("y")?.asFloat ?: 0f
+                val color = data.get("color")?.asInt ?: 0xFFFFFFFF
+                val size = data.get("size")?.asFloat ?: 24f
+                val duration = data.get("duration")?.asLong ?: 0L
+                val background = data.get("background")?.asInt ?: 0x00000000
+                elements.add(OverlayElement("text", x, y, text = text, color = color, textSize = size, backgroundColor = background, duration = duration))
+                if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration)
+                invalidate() 
+            }
         }
     }
 
@@ -73,10 +111,17 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         for (element in elements) {
-            paint.color = element.color; paint.strokeWidth = element.strokeWidth; paint.style = if (element.filled) Style.FILL else Style.STROKE
+            paint.color = element.color
+            paint.strokeWidth = element.strokeWidth
+            paint.style = if (element.filled) Style.FILL else Style.STROKE
             when (element.type) {
                 "circle" -> canvas.drawCircle(element.x, element.y, element.radius, paint)
-                "text" -> { textPaint.color = element.color; textPaint.textSize = element.textSize; textPaint.style = Style.FILL; canvas.drawText(element.text, element.x, element.y, textPaint) }
+                "text" -> { 
+                    textPaint.color = element.color
+                    textPaint.textSize = element.textSize
+                    textPaint.style = Style.FILL
+                    canvas.drawText(element.text, element.x, element.y, textPaint) 
+                }
             }
         }
     }

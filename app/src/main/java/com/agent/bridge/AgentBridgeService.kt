@@ -169,8 +169,12 @@ abstract class BaseHandler(protected val service: AgentBridgeService) : ((JsonOb
     }
 }
 
-// Use helper functions for Pair creation
+// Use helper functions for Pair creation - explicitly typed
 private fun sp(k: String, v: String): Pair<String, String> = k to v
+private fun sp(k: String, v: Int): Pair<String, Int> = k to v
+private fun sp(k: String, v: Boolean): Pair<String, Boolean> = k to v
+private fun sp(k: String, v: Float): Pair<String, Float> = k to v
+private fun sp(k: String, v: Long): Pair<String, Long> = k to v
 
 class ScreenCaptureHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("message", "Screenshot captured"), sp("base64_png", "")) }
 class ScreenOcrHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("text_blocks", "[]")) }
@@ -268,4 +272,3 @@ class BridgeHttpServer(port: Int, private val context: Context, private val hand
         return newFixedLengthResponse(Status.BAD_REQUEST, "application/json", Gson().toJson(obj))
     }
 }
-// trigger build
