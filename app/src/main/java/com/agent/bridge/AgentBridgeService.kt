@@ -409,7 +409,7 @@ class ClipboardSetHandler(s: AgentBridgeService) : BaseHandler(s) {
         val text = body.get("text")?.asString ?: ""
         val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
         val clip = android.content.ClipData.newPlainText("agent_bridge", text)
-        clipboard.primaryClip = clip
+        clipboard.setPrimaryClip(clip)
         return makeResp(sp("success", "true"))
     }
 }
