@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun isAccessibilityServiceEnabled(): Boolean {
         val accessibilityManager = getSystemService(ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
-        val services = accessibilityManager.enabledAccessibilityServiceList
+        val services = accessibilityManager.getEnabledAccessibilityServiceList(android.view.accessibility.AccessibilityServiceInfo.FEEDBACK_GENERIC)
         return services?.any { it.id.contains("AccessibilityBridgeService") } ?: false
     }
 

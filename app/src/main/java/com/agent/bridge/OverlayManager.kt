@@ -251,7 +251,7 @@ class OverlayView(
     private val screenWidth = displayMetrics.widthPixels.toFloat()
     private val screenHeight = displayMetrics.heightPixels.toFloat()
 
-    private val elements = mutableListOf<OverlayElement>()
+    private val elements: MutableList<OverlayElement> = mutableListOf()
     private val paint = Paint().apply {
         isAntiAlias = true
         style = Style.STROKE
