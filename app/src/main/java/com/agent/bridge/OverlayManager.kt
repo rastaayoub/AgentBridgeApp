@@ -44,7 +44,8 @@ class OverlayManager(private val service: Service) {
     fun animate(type: String, data: JsonObject) { handler.post { overlayView?.animate(type, data) } }
     
     fun isOverlayPermissionGranted(): Boolean = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) android.provider.Settings.canDrawOverlays(service) else true
-    fun requestOverlayPermission(activity: android.app.Activity, requestCode: Int) { if (android.os.Build.VERSION.SDK_INT >= a}
+    fun requestOverlayPermission(activity: android.app.Activity, requestCode: Int) { if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M && !android.provider.Settings.canDrawOverlays(service)) { val intent = android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION).apply { data = android.net.Uri.parse("package:${service.packageName}") }; activity.startActivityForResult(intent, requestCode) } }
+}
 
 class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(context) {
     private val elements: MutableList<OverlayElement> = mutableListOf()
