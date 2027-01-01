@@ -67,7 +67,7 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
         val text: String = "", 
         val textSize: Float = 24.0f, 
         val backgroundColor: Int = 0, 
-        val duration: Long = 0L, 
+        val duration: Int = 0, 
         val headSize: Float = 20.0f, 
         val cornerRadius: Float = 8.0f
     ) {
@@ -85,7 +85,7 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
                 val color: Int = data.get("color")?.asInt ?: 0xFFFF0000
                 val strokeWidth: Float = data.get("stroke_width")?.asFloat ?: 4.0f
                 val filled: Boolean = data.get("filled")?.asBoolean ?: false
-                val duration: Long = data.get("duration")?.asLong ?: 0L
+                val duration: Int = data.get("duration")?.asInt ?: 0
                 elements.add(OverlayElement("circle", x, y, 0.0f, 0.0f, radius, color, strokeWidth, filled, duration = duration))
                 if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration)
                 invalidate() 
@@ -96,7 +96,7 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
                 val y: Float = data.get("y")?.asFloat ?: 0.0f
                 val color: Int = data.get("color")?.asInt ?: 0xFFFFFFFF
                 val size: Float = data.get("size")?.asFloat ?: 24.0f
-                val duration: Long = data.get("duration")?.asLong ?: 0L
+                val duration: Int = data.get("duration")?.asInt ?: 0
                 val background: Int = data.get("background")?.asInt ?: 0x00000000
                 elements.add(OverlayElement("text", x, y, text = textStr, color = color, textSize = size, backgroundColor = background, duration = duration))
                 if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration)
