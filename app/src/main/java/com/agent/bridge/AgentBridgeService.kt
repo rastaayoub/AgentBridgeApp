@@ -176,43 +176,244 @@ private fun sp(k: String, v: Boolean): Pair<String, Boolean> = k to v
 private fun sp(k: String, v: Float): Pair<String, Float> = k to v
 private fun sp(k: String, v: Long): Pair<String, Long> = k to v
 
-class ScreenCaptureHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("message", "Screenshot captured"), sp("base64_png", "")) }
-class ScreenOcrHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("text_blocks", "[]")) }
-class UiTreeHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("tree", "")) }
-class UiFindHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("nodes", "[]")) }
-class UiActionHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true")) }
-class WebViewEvaluateHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val code = body.get("js_code")?.asString ?: ""; val result = service.webViewBridge?.evaluateJavascript(code) ?: ""; return makeResp(sp("success", "true"), sp("result", result)) } }
-class WebViewDomGetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val html = service.webViewBridge?.getDom() ?: ""; return makeResp(sp("success", "true"), sp("html", html)) } }
-class WebViewDomQueryHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val selector = body.get("selector")?.asString ?: ""; val elements = service.webViewBridge?.querySelector(selector) ?: emptyList(); return makeResp(sp("success", "true"), sp("elements", gson.toJson(elements))) } }
-class WebViewInputSetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val selector = body.get("selector")?.asString ?: ""; val value = body.get("value")?.asString ?: ""; val success = service.webViewBridge?.setInput(selector, value) ?: false; return makeResp(sp("success", success.toString())) } }
-class WebViewClickHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val selector = body.get("selector")?.asString ?: ""; val success = service.webViewBridge?.clickElement(selector) ?: false; return makeResp(sp("success", success.toString())) } }
-class WebViewWaitHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val selector = body.get("selector")?.asString ?: ""; val timeout = body.get("timeout")?.asInt ?: 10; val success = service.webViewBridge?.waitForElement(selector, timeout) ?: false; return makeResp(sp("success", success.toString())) } }
-class WebViewConsoleLogsHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("logs", "[]")) }
-class OverlayDrawHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val type = body.get("type")?.asString ?: ""; service.overlayManager?.draw(type, body); return makeResp(sp("success", "true")) } }
-class OverlayClearHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { service.overlayManager?.clear(); return makeResp(sp("success", "true")) } }
-class OverlayAnimateHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val type = body.get("type")?.asString ?: ""; service.overlayManager?.animate(type, body); return makeResp(sp("success", "true")) } }
-class GpsHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("lat", "0.0"), sp("lng", "0.0"), sp("accuracy", "0.0"), sp("timestamp", System.currentTimeMillis().toString())) }
-class AccelerometerHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("x", "0.0"), sp("y", "0.0"), sp("z", "0.0"), sp("timestamp", System.currentTimeMillis().toString())) }
-class GyroscopeHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("x", "0.0"), sp("y", "0.0"), sp("z", "0.0"), sp("timestamp", System.currentTimeMillis().toString())) }
-class AllSensorsHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("sensors", "{}")) }
-class MockGpsHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Mock location not implemented")) }
-class NetworkCaptureStartHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented")) }
-class NetworkCaptureStopHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented")) }
-class NetworkConnectionsHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("connections", "[]")) }
-class FileReadHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"), sp("content", ""), sp("mime", "")) }
-class FileWriteHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented")) }
-class FileListHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("files", "[]")) }
-class FileDeleteHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented")) }
-class FileCopyHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented")) }
-class ShellExecHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val command = body.get("command")?.asString ?: ""; val timeout = body.get("timeout")?.asInt ?: 30; return makeResp(sp("success", "false"), sp("error", "Not implemented"), sp("stdout", ""), sp("stderr", ""), sp("exit_code", "-1")) } }
-class AppListHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val packages = service.packageManager.getInstalledApplications(0).map { it.packageName }; return makeResp(sp("success", "true"), sp("packages", gson.toJson(packages))) } }
-class AppRunningHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("packages", "[]")) }
-class AppStartHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val packageName = body.get("package")?.asString ?: ""; val activity = body.get("activity")?.asString; val intent = service.packageManager.getLaunchIntentForPackage(packageName)?.apply { activity?.let { setClassName(packageName, it) } }; if (intent != null) { intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); service.startActivity(intent); return makeResp(sp("success", "true")) } return makeResp(sp("success", "false"), sp("error", "Package not found")) } }
-class AppStopHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val packageName = body.get("package")?.asString ?: ""; try { Runtime.getRuntime().exec("am force-stop $packageName"); return makeResp(sp("success", "true")) } catch (e: Exception) { return makeResp(sp("success", "false"), sp("error", e.message ?: "")) } } }
-class AppClearDataHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val packageName = body.get("package")?.asString ?: ""; try { Runtime.getRuntime().exec("pm clear $packageName"); return makeResp(sp("success", "true")) } catch (e: Exception) { return makeResp(sp("success", "false"), sp("error", e.message ?: "")) } } }
-class AppGetInfoHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val packageName = body.get("package")?.asString ?: ""; try { val info = service.packageManager.getPackageInfo(packageName, 0); return makeResp(sp("success", "true"), sp("versionName", info.versionName), sp("versionCode", info.versionCode.toString()), sp("packageName", info.packageName)) } catch (e: Exception) { return makeResp(sp("success", "false"), sp("error", e.message ?: "")) } } }
-class ClipboardGetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager; val text = clipboard.primaryClip?.getItemAt(0)?.text?.toString() ?: ""; return makeResp(sp("success", "true"), sp("text", text)) } }
-class ClipboardSetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val text = body.get("text")?.asString ?: ""; val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager; val clip = android.content.ClipData.newPlainText("agent_bridge", text); clipboard.primaryClip = clip; return makeResp(sp("success", "true")) } }
+// Handler classes - each as proper multiline class
+class ScreenCaptureHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("message", "Screenshot captured"), sp("base64_png", ""))
+}
+
+class ScreenOcrHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("text_blocks", "[]"))
+}
+
+class UiTreeHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("tree", ""))
+}
+
+class UiFindHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("nodes", "[]"))
+}
+
+class UiActionHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"))
+}
+
+class WebViewEvaluateHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val code = body.get("js_code")?.asString ?: ""
+        val result = service.webViewBridge?.evaluateJavascript(code) ?: ""
+        return makeResp(sp("success", "true"), sp("result", result))
+    }
+}
+
+class WebViewDomGetHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val html = service.webViewBridge?.getDom() ?: ""
+        return makeResp(sp("success", "true"), sp("html", html))
+    }
+}
+
+class WebViewDomQueryHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val selector = body.get("selector")?.asString ?: ""
+        val elements = service.webViewBridge?.querySelector(selector) ?: emptyList()
+        return makeResp(sp("success", "true"), sp("elements", gson.toJson(elements)))
+    }
+}
+
+class WebViewInputSetHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val selector = body.get("selector")?.asString ?: ""
+        val value = body.get("value")?.asString ?: ""
+        val success = service.webViewBridge?.setInput(selector, value) ?: false
+        return makeResp(sp("success", success.toString()))
+    }
+}
+
+class WebViewClickHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val selector = body.get("selector")?.asString ?: ""
+        val success = service.webViewBridge?.clickElement(selector) ?: false
+        return makeResp(sp("success", success.toString()))
+    }
+}
+
+class WebViewWaitHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val selector = body.get("selector")?.asString ?: ""
+        val timeout = body.get("timeout")?.asInt ?: 10
+        val success = service.webViewBridge?.waitForElement(selector, timeout) ?: false
+        return makeResp(sp("success", success.toString()))
+    }
+}
+
+class WebViewConsoleLogsHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("logs", "[]"))
+}
+
+class OverlayDrawHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val type = body.get("type")?.asString ?: ""
+        service.overlayManager?.draw(type, body)
+        return makeResp(sp("success", "true"))
+    }
+}
+
+class OverlayClearHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        service.overlayManager?.clear()
+        return makeResp(sp("success", "true"))
+    }
+}
+
+class OverlayAnimateHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val type = body.get("type")?.asString ?: ""
+        service.overlayManager?.animate(type, body)
+        return makeResp(sp("success", "true"))
+    }
+}
+
+class GpsHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("lat", "0.0"), sp("lng", "0.0"), sp("accuracy", "0.0"), sp("timestamp", System.currentTimeMillis().toString()))
+}
+
+class AccelerometerHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("x", "0.0"), sp("y", "0.0"), sp("z", "0.0"), sp("timestamp", System.currentTimeMillis().toString()))
+}
+
+class GyroscopeHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("x", "0.0"), sp("y", "0.0"), sp("z", "0.0"), sp("timestamp", System.currentTimeMillis().toString()))
+}
+
+class AllSensorsHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("sensors", "{}"))
+}
+
+class MockGpsHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Mock location not implemented"))
+}
+
+class NetworkCaptureStartHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"))
+}
+
+class NetworkCaptureStopHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"))
+}
+
+class NetworkConnectionsHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("connections", "[]"))
+}
+
+class FileReadHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"), sp("content", ""), sp("mime", ""))
+}
+
+class FileWriteHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"))
+}
+
+class FileListHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("files", "[]"))
+}
+
+class FileDeleteHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"))
+}
+
+class FileCopyHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"))
+}
+
+class ShellExecHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val command = body.get("command")?.asString ?: ""
+        val timeout = body.get("timeout")?.asInt ?: 30
+        return makeResp(sp("success", "false"), sp("error", "Not implemented"), sp("stdout", ""), sp("stderr", ""), sp("exit_code", "-1"))
+    }
+}
+
+class AppListHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val packages = service.packageManager.getInstalledApplications(0).map { it.packageName }
+        return makeResp(sp("success", "true"), sp("packages", gson.toJson(packages)))
+    }
+}
+
+class AppRunningHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("packages", "[]"))
+}
+
+class AppStartHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val packageName = body.get("package")?.asString ?: ""
+        val activity = body.get("activity")?.asString
+        val intent = service.packageManager.getLaunchIntentForPackage(packageName)?.apply {
+            activity?.let { setClassName(packageName, it) }
+        }
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            service.startActivity(intent)
+            return makeResp(sp("success", "true"))
+        }
+        return makeResp(sp("success", "false"), sp("error", "Package not found"))
+    }
+}
+
+class AppStopHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val packageName = body.get("package")?.asString ?: ""
+        try {
+            Runtime.getRuntime().exec("am force-stop $packageName")
+            return makeResp(sp("success", "true"))
+        } catch (e: Exception) {
+            return makeResp(sp("success", "false"), sp("error", e.message ?: ""))
+        }
+    }
+}
+
+class AppClearDataHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val packageName = body.get("package")?.asString ?: ""
+        try {
+            Runtime.getRuntime().exec("pm clear $packageName")
+            return makeResp(sp("success", "true"))
+        } catch (e: Exception) {
+            return makeResp(sp("success", "false"), sp("error", e.message ?: ""))
+        }
+    }
+}
+
+class AppGetInfoHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val packageName = body.get("package")?.asString ?: ""
+        try {
+            val info = service.packageManager.getPackageInfo(packageName, 0)
+            return makeResp(sp("success", "true"), sp("versionName", info.versionName), sp("versionCode", info.versionCode.toString()), sp("packageName", info.packageName))
+        } catch (e: Exception) {
+            return makeResp(sp("success", "false"), sp("error", e.message ?: ""))
+        }
+    }
+}
+
+class ClipboardGetHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val text = clipboard.primaryClip?.getItemAt(0)?.text?.toString() ?: ""
+        return makeResp(sp("success", "true"), sp("text", text))
+    }
+}
+
+class ClipboardSetHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val text = body.get("text")?.asString ?: ""
+        val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val clip = android.content.ClipData.newPlainText("agent_bridge", text)
+        clipboard.primaryClip = clip
+        return makeResp(sp("success", "true"))
+    }
+}
+
 class DeviceInfoHandler(s: AgentBridgeService) : BaseHandler(s) {
     override fun invoke(body: JsonObject): JsonObject {
         val display = (service.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay
@@ -233,9 +434,18 @@ class DeviceInfoHandler(s: AgentBridgeService) : BaseHandler(s) {
         )
     }
 }
-class DeviceBatteryHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("level", "100"), sp("charging", "false"), sp("health", "good"), sp("temperature", "25.0")) }
-class DeviceSettingsHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("settings", "{}")) }
-class DeviceSettingsSetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented")) }
+
+class DeviceBatteryHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("level", "100"), sp("charging", "false"), sp("health", "good"), sp("temperature", "25.0"))
+}
+
+class DeviceSettingsHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("settings", "{}"))
+}
+
+class DeviceSettingsSetHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented"))
+}
 
 class BridgeHttpServer(port: Int, private val context: Context, private val handlers: ConcurrentHashMap<String, (JsonObject) -> JsonObject>) : NanoHTTPD(port) {
     override fun serve(session: NanoHTTPD.IHTTPSession): Response {
