@@ -7,24 +7,8 @@ import com.google.mlkit.vision.text.TextRecognizer
 import com.google.gson.JsonObject
 
 class OCRBridge(private val context: Context) {
-
     private val textRecognizer: TextRecognizer = TextRecognition.getClient()
-
-    fun recognizeText(imagePath: String): JsonObject {
-        val result = JsonObject()
-        result.addProperty("success", false)
-        result.addProperty("error", "Not fully implemented")
-        return result
-    }
-    
-    fun recognizeTextFromBitmap(bitmap: Bitmap): JsonObject {
-        val result = JsonObject()
-        result.addProperty("success", false)
-        result.addProperty("error", "Not fully implemented")
-        return result
-    }
-    
-    fun close() {
-        textRecognizer.close()
-    }
+    fun recognizeText(imagePath: String): JsonObject = JsonObject().apply { addProperty("success", false); addProperty("error", "Not implemented") }
+    fun recognizeTextFromBitmap(bitmap: Bitmap): JsonObject = JsonObject().apply { addProperty("success", false); addProperty("error", "Not implemented") }
+    fun close() { textRecognizer.close() }
 }
