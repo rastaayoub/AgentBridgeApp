@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Agent Bridge</string>
+    <string name="accessibility_service_name">Agent Bridge Accessibility</string>
+    <string name="accessibility_service_description">Provides UI automation and screen reading capabilities for Agent Bridge</string>
+</resources>
