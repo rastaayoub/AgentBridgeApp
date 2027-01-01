@@ -26,7 +26,7 @@ class OverlayManager(private val service: Service) {
     private val handler = Handler(Looper.getMainLooper())
     private var isVisible = false
 
-    private val layoutParams = WindowManager.LayoutParams(
+    private val layoutParams: WindowManager.LayoutParams = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.MATCH_PARENT,
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_SYSTEM_ALERT,
