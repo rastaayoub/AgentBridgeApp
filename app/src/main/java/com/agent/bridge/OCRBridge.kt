@@ -12,3 +12,4 @@ class OCRBridge(private val context: Context) {
     fun recognizeTextFromBitmap(bitmap: Bitmap): JsonObject = JsonObject().apply { addProperty("success", false); addProperty("error", "Not implemented") }
     fun close() { textRecognizer.close() }
 }
+// trigger build
