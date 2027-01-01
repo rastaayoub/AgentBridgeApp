@@ -209,13 +209,26 @@ class AppClearDataHandler(s: AgentBridgeService) : BaseHandler(s) { override fun
 class AppGetInfoHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val packageName = body.get("package")?.asString ?: ""; try { val info = service.packageManager.getPackageInfo(packageName, 0); return makeResp(sp("success", "true"), sp("versionName", info.versionName), sp("versionCode", info.versionCode.toString()), sp("packageName", info.packageName)) } catch (e: Exception) { return makeResp(sp("success", "false"), sp("error", e.message ?: "")) } } }
 class ClipboardGetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager; val text = clipboard.primaryClip?.getItemAt(0)?.text?.toString() ?: ""; return makeResp(sp("success", "true"), sp("text", text)) } }
 class ClipboardSetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { val text = body.get("text")?.asString ?: ""; val clipboard = service.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager; val clip = android.content.ClipData.newPlainText("agent_bridge", text); clipboard.primaryClip = clip; return makeResp(sp("success", "true")) } }
-class DeviceInfoHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject { 
-    val display = (service.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay
-    val metrics = DisplayMetrics()
-    display.getRealMetrics(metrics)
-    val mem = service.getMemoryInfo()
-    return makeResp(sp("success", "true"), sp("model", Build.MODEL), sp("brand", Build.BRAND), sp("sdk", Build.VERSION.SDK_INT.toString()), sp("version", Build.VERSION.RELEASE), sp("screenWidth", metrics.widthPixels.toString()), sp("screenHeight", metrics.heightPixels.toString()), sp("density", metrics.density.toString()), sp("cpuAbi", Build.SUPPORTED_ABIS.joinToString(",")), sp("memory", gson.toJson(mem)))
-} }
+class DeviceInfoHandler(s: AgentBridgeService) : BaseHandler(s) {
+    override fun invoke(body: JsonObject): JsonObject {
+        val display = (service.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay
+        val metrics = DisplayMetrics()
+        display.getRealMetrics(metrics)
+        val mem = service.getMemoryInfo()
+        return makeResp(
+            sp("success", "true"),
+            sp("model", Build.MODEL),
+            sp("brand", Build.BRAND),
+            sp("sdk", Build.VERSION.SDK_INT.toString()),
+            sp("version", Build.VERSION.RELEASE),
+            sp("screenWidth", metrics.widthPixels.toString()),
+            sp("screenHeight", metrics.heightPixels.toString()),
+            sp("density", metrics.density.toString()),
+            sp("cpuAbi", Build.SUPPORTED_ABIS.joinToString(",")),
+            sp("memory", gson.toJson(mem))
+        )
+    }
+}
 class DeviceBatteryHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("level", "100"), sp("charging", "false"), sp("health", "good"), sp("temperature", "25.0")) }
 class DeviceSettingsHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "true"), sp("settings", "{}")) }
 class DeviceSettingsSetHandler(s: AgentBridgeService) : BaseHandler(s) { override fun invoke(body: JsonObject): JsonObject = makeResp(sp("success", "false"), sp("error", "Not implemented")) }
