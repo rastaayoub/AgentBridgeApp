@@ -20,7 +20,7 @@ class AccessibilityBridgeService : AccessibilityService() {
         Timber.i("Accessibility service connected")
     }
 
-    fun getRootInActiveWindow(): AccessibilityNodeInfo? {
-        return rootInActiveWindow
+    override fun getRootInActiveWindow(): AccessibilityNodeInfo? {
+        return super.getRootInActiveWindow()
     }
 }

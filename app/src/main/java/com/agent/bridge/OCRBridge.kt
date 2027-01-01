@@ -8,7 +8,7 @@ import com.google.gson.JsonObject
 
 class OCRBridge(private val context: Context) {
 
-    private val textRecognizer: TextRecognizer = TextRecognition.getClient()
+    private val textRecognizer: TextRecognizer = TextRecognition.getClient(TextRecognition.getDefaultOptions())
 
     fun recognizeText(imagePath: String): JsonObject {
         val result = JsonObject()
