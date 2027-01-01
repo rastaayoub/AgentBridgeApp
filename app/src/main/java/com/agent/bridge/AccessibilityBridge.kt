@@ -1,6 +1,8 @@
 package com.agent.bridge
+
 import android.view.accessibility.AccessibilityNodeInfo
 import com.google.gson.JsonObject
+
 class AccessibilityBridge {
     fun getRootNodeInfo(): AccessibilityNodeInfo? = null
     fun findNodesByText(text: String): List<AccessibilityNodeInfo> = emptyList()

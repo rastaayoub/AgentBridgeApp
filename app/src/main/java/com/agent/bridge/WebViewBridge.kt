@@ -1,7 +1,9 @@
 package com.agent.bridge
+
 import android.content.Context
 import android.webkit.WebView
 import com.google.gson.JsonObject
+
 class WebViewBridge(private val context: Context) {
     private var webView: WebView? = null
     fun initializeWebView(): WebView { webView = WebView(context).apply { settings.javaScriptEnabled = true }; return webView!! }

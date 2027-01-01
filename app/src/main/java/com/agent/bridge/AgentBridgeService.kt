@@ -143,7 +143,8 @@ class AgentBridgeService : Service() {
 
     private fun getMemoryInfo(): JsonObject { val memoryInfo = android.app.ActivityManager.MemoryInfo(); (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(memoryInfo); return JsonObject().apply { addProperty("total", memoryInfo.totalMem); addProperty("available", memoryInfo.availMem); addProperty("low", memoryInfo.lowMemory) } }
     private fun createNotificationChannel() { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) { val channel = NotificationChannel(CHANNEL_ID, "Agent Bridge Service", NotificationManager.IMPORTANCE_LOW).apply { description = "Agent Bridge background service"; setShowBadge(false) }; (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel) } }
-    private fun showNotification(message: String) { val intent = Intent(this, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK }; val pendingIntent = PendingIntent.getActivity(this, 0, intent, Pendi    private fun hideNotification() { stopForeground(true) }
+    private fun showNotification(message: String) { val intent = Intent(this, MainActivity::class.java).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK }; val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT); val notification = NotificationCompat.Builder(this, CHANNEL_ID).setContentTitle("Agent Bridge").setContentText(message).setSmallIcon(android.R.drawable.ic_menu_manage).setContentIntent(pendingIntent).setOngoing(true).setPriority(NotificationCompat.PRIORITY_LOW).build(); if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) } else { startForeground(NOTIFICATION_ID, notification) } }
+    private fun hideNotification() { stopForeground(true) }
     private fun getLocalIpAddress(): String { try { val interfaces = NetworkInterface.getNetworkInterfaces(); while (interfaces.hasMoreElements()) { val networkInterface = interfaces.nextElement(); val addresses = networkInterface.inetAddresses; while (addresses.hasMoreElements()) { val address = addresses.nextElement(); if (!address.isLoopbackAddress && address is java.net.Inet4Address) { return address.hostAddress } } } } catch (e: SocketException) { Timber.e(e, "Failed to get IP address") }; return "unknown" }
     private fun jsonResponse(vararg pairs: Pair<String, Any>): JsonObject { val obj = JsonObject(); pairs.forEach { (key, value) -> when (value) { is String -> obj.addProperty(key, value); is Number -> obj.addProperty(key, value); is Boolean -> obj.addProperty(key, value); is JsonObject -> obj.add(key, value); is java.util.List<*> -> { val gson = Gson(); obj.add(key, gson.toJsonTree(value)) }; else -> { val gson = Gson(); obj.add(key, gson.toJsonTree(value)) } } }; return obj }
     override fun onBind(intent: Intent?): IBinder? = null
@@ -160,10 +161,10 @@ class BridgeHttpServer(port: Int, private val context: Context, private val hand
                 catch (e: Exception) { Timber.e(e, "Error handling request: $path"); errorResponse(e.message ?: "Internal error") }
             } else { errorResponse("Method not allowed") }
         } else if (path == "/health" && session.method == NanoHTTPD.Method.GET) {
-            newFixedLengthResponse(Status.OK, "application/json", "{\"status\":\"ok\"}")
+            newFixedLengthResponse(Status.OK, "application/json", "{\\"status\\":\\"ok\\"}")
         } else if (path == "/api/v1" && session.method == NanoHTTPD.Method.GET) {
             val endpointCount = handlers.keys.size
-            newFixedLengthResponse(Status.OK, "application/json", "{\"version\":\"1.0.0\",\"endpoints\":" + endpointCount + "}")
+            newFixedLengthResponse(Status.OK, "application/json", "{\\"version\\":\\"1.0.0\\",\\"endpoints\\":" + endpointCount + "}")
         } else { errorResponse("Endpoint not found: $path") }
     }
     private fun readBody(session: NanoHTTPD.IHTTPSession): String {
