@@ -61,7 +61,7 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
         val x2: Float = 0.0f, 
         val y2: Float = 0.0f, 
         val radius: Float = 0.0f, 
-        val color: Int = 0xFFFF0000, 
+        val color: Int = 0xFFFF0000.toInt(), 
         val strokeWidth: Float = 4.0f, 
         val filled: Boolean = false, 
         val text: String = "", 
@@ -82,7 +82,7 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
                 val x: Float = data.get("x")?.asFloat ?: 0.0f
                 val y: Float = data.get("y")?.asFloat ?: 0.0f
                 val radius: Float = data.get("radius")?.asFloat ?: 50.0f
-                val color: Int = data.get("color")?.asInt ?: 0xFFFF0000
+                val color: Int = data.get("color")?.asInt ?: 0xFFFF0000.toInt()
                 val strokeWidth: Float = data.get("stroke_width")?.asFloat ?: 4.0f
                 val filled: Boolean = data.get("filled")?.asBoolean ?: false
                 val duration: Int = data.get("duration")?.asInt ?: 0
@@ -94,10 +94,10 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
                 val textStr: String = data.get("text")?.asString ?: ""
                 val x: Float = data.get("x")?.asFloat ?: 0.0f
                 val y: Float = data.get("y")?.asFloat ?: 0.0f
-                val color: Int = data.get("color")?.asInt ?: 0xFFFFFFFF
+                val color: Int = data.get("color")?.asInt ?: 0xFFFFFFFF.toInt()
                 val size: Float = data.get("size")?.asFloat ?: 24.0f
                 val duration: Int = data.get("duration")?.asInt ?: 0
-                val background: Int = data.get("background")?.asInt ?: 0x00000000
+                val background: Int = data.get("background")?.asInt ?: 0x00000000.toInt()
                 elements.add(OverlayElement("text", x, y, text = textStr, color = color, textSize = size, backgroundColor = background, duration = duration))
                 if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration)
                 invalidate() 
