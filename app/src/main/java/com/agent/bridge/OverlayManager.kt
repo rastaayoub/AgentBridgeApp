@@ -87,7 +87,7 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
                 val filled: Boolean = data.get("filled")?.asBoolean ?: false
                 val duration: Int = data.get("duration")?.asInt ?: 0
                 elements.add(OverlayElement("circle", x, y, 0.0f, 0.0f, radius, color, strokeWidth, filled, duration = duration))
-                if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration)
+                if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration.toLong())
                 invalidate() 
             }
             "text" -> { 
@@ -99,7 +99,7 @@ class OverlayView(context: Context, displayMetrics: DisplayMetrics) : View(conte
                 val duration: Int = data.get("duration")?.asInt ?: 0
                 val background: Int = data.get("background")?.asInt ?: 0x00000000.toInt()
                 elements.add(OverlayElement("text", x, y, text = textStr, color = color, textSize = size, backgroundColor = background, duration = duration))
-                if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration)
+                if (duration > 0) handler.postDelayed({ elements.remove(elements.last()) }, duration.toLong())
                 invalidate() 
             }
         }
